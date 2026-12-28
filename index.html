@@ -10,317 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <style>
-    :root {
-      --bg: #0a090d;
-      --panel: rgba(18, 15, 24, 0.78);
-      --panel-2: rgba(27, 23, 36, 0.92);
-      --line: rgba(235, 226, 255, 0.11);
-      --line-strong: rgba(216, 199, 255, 0.28);
-      --text: #f3effa;
-      --muted: #a69db8;
-      --accent: #d8c7ff;
-      --accent-warm: #f2d5b3;
-      --danger: #f08a9a;
-      --ok: #9ee0c4;
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background:
-        radial-gradient(circle at 16% 10%, rgba(216, 199, 255, 0.11), transparent 42%),
-        radial-gradient(circle at 86% 6%, rgba(242, 213, 179, 0.08), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      letter-spacing: -0.01em;
-      overflow-x: hidden;
-    }
-
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 36px 20px 80px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-family: "Fraunces", Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(2rem, 4.5vw, 3rem);
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-
-    .brand p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .glass {
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.36);
-    }
-
-    button, input, textarea, select {
-      font: inherit;
-      color: var(--text);
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      border-radius: 999px;
-      padding: 9px 15px;
-      font-size: 0.85rem;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    button:hover {
-      border-color: var(--line-strong);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
-      color: #120f18;
-      border: none;
-      font-weight: 600;
-    }
-
-    .btn-danger {
-      border-color: rgba(240, 138, 154, 0.35);
-      color: var(--danger);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 22px 0 26px;
-    }
-
-    .search-box {
-      flex: 1 1 240px;
-      max-width: 360px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      outline: none;
-    }
-
-    .search-box:focus, input:focus, textarea:focus, select:focus {
-      border-color: var(--line-strong);
-    }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill.is-active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
-      color: #120f18;
-      border: none;
-      font-weight: 600;
-    }
-
-    .mod-bar {
-      display: none;
-      margin-bottom: 24px;
-      padding: 16px 18px;
-    }
-
-    .mod-bar.is-visible { display: block; }
-
-    .mod-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .mono {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .tape {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: transform 0.22s ease, border-color 0.22s ease;
-    }
-
-    .tape:hover {
-      transform: translateY(-2px);
-      border-color: var(--line-strong);
-    }
-
-    .tape-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .tape-title {
-      font-family: "Fraunces", Georgia, serif;
-      font-size: 1.2rem;
-      margin: 0;
-    }
-
-    .reels {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--line);
-    }
-
-    .reel {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1.5px dashed var(--accent);
-      flex: 0 0 auto;
-      animation: spin 4.2s linear infinite;
-      animation-play-state: paused;
-    }
-
-    .tape.is-playing .reel { animation-play-state: running; }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .msg {
-      margin: 0;
-      color: var(--text);
-      line-height: 1.55;
-      font-size: 0.94rem;
-      white-space: pre-wrap;
-    }
-
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .status-tag {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      color: var(--muted);
-    }
-
-    .status-tag.flagged { color: var(--accent-warm); border-color: rgba(242, 213, 179, 0.35); }
-    .status-tag.blocked { color: var(--danger); border-color: rgba(240, 138, 154, 0.35); }
-    .status-tag.published { color: var(--ok); border-color: rgba(158, 224, 196, 0.3); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(5, 4, 8, 0.72);
-      backdrop-filter: blur(8px);
-      z-index: 50;
-    }
-
-    .modal-backdrop.is-open { display: flex; }
-
-    .modal {
-      width: min(520px, 100%);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .field input, .field textarea, .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(10, 9, 13, 0.75);
-      outline: none;
-    }
-
-    .field textarea { min-height: 100px; resize: vertical; }
-
-    .status-msg {
-      min-height: 20px;
-      margin: 12px 0;
-      color: var(--accent-warm);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="wrap">
@@ -337,7 +27,12 @@
     </header>
 
     <div class="toolbar">
-      <input id="searchInput" class="search-box" type="search" placeholder="search recipient, song, message..." />
+      <input
+        id="searchInput"
+        class="search-box"
+        type="search"
+        placeholder="search recipient, song, message..."
+      />
       <div id="moodPills" class="pills">
         <button class="pill is-active" data-mood="all" type="button">all</button>
         <button class="pill" data-mood="nostalgia" type="button">nostalgia</button>
@@ -353,7 +48,7 @@
           <strong>owner moderation</strong>
           <div id="ownerInfo" class="mono"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="mod-controls">
           <div id="statusPills" class="pills">
             <button class="pill is-active" data-status="all" type="button">all</button>
             <button class="pill" data-status="published" type="button">published</button>
@@ -370,10 +65,10 @@
   </div>
 
   <!-- Compose Modal -->
-  <div id="composeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="composeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
     <form id="composeForm" class="glass modal">
       <div class="tape-head">
-        <h2 class="tape-title" style="font-size:1.5rem;">new cassette</h2>
+        <h2 id="composeTitle" class="tape-title modal-title">new cassette</h2>
         <button id="closeComposeBtn" type="button">✕</button>
       </div>
       <div class="field">
@@ -383,6 +78,15 @@
       <div class="field">
         <label for="songInput">song — artist</label>
         <input id="songInput" required maxlength="120" placeholder="e.g. beabadoobee — glue song" />
+      </div>
+      <div class="field">
+        <label for="urlInput">spotify / apple music link (optional)</label>
+        <input
+          id="urlInput"
+          type="url"
+          inputmode="url"
+          placeholder="https://open.spotify.com/track/... or https://music.apple.com/..."
+        />
       </div>
       <div class="field">
         <label for="moodSelect">mood</label>
@@ -405,10 +109,10 @@
   </div>
 
   <!-- Owner Auth Modal -->
-  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <form id="authForm" class="glass modal">
       <div class="tape-head">
-        <h2 class="tape-title" style="font-size:1.5rem;">owner sign-in</h2>
+        <h2 id="authTitle" class="tape-title modal-title">owner sign-in</h2>
         <button id="closeAuthBtn" type="button">✕</button>
       </div>
       <div class="field">
@@ -426,257 +130,6 @@
     </form>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore, collection, query, where, orderBy, onSnapshot,
-      addDoc, updateDoc, deleteDoc, doc, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    const OWNER_UID = "g51AEVOtCrgIMdPnX4teL3oeHCS2";
-
-    // Sostituisci con i valori del tuo progetto Firebase (non committare segreti non pubblici)
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const state = {
-      lang: "en",
-      mood: "all",
-      status: "all",
-      search: "",
-      user: null,
-      isOwner: false,
-      tracks: [],
-      playingId: null,
-      unsub: null
-    };
-
-    const grid = document.getElementById("grid");
-    const statusLine = document.getElementById("statusLine");
-    const modBar = document.getElementById("modBar");
-    const ownerInfo = document.getElementById("ownerInfo");
-
-    const i18n = {
-      en: {
-        subtitle: "late-night cassette archive · anonymous tracks & dedications",
-        compose: "+ leave a track",
-        search: "search recipient, song, message...",
-        empty: "no cassettes match this filter yet.",
-        loading: "loading cassettes...",
-        report: "flag"
-      },
-      it: {
-        subtitle: "archivio cassette notturne · tracce e dediche anonime",
-        compose: "+ lascia una traccia",
-        search: "cerca destinatario, canzone, messaggio...",
-        empty: "nessuna cassetta corrisponde a questo filtro.",
-        loading: "caricamento cassette...",
-        report: "segnala"
-      }
-    };
-
-    function applyLang() {
-      const t = i18n[state.lang];
-      document.getElementById("subtitle").textContent = t.subtitle;
-      document.getElementById("openComposeBtn").textContent = t.compose;
-      document.getElementById("searchInput").placeholder = t.search;
-    }
-
-    function subscribeTracks() {
-      if (state.unsub) state.unsub();
-      statusLine.textContent = i18n[state.lang].loading;
-
-      const colRef = collection(db, "tracks");
-      const q = state.isOwner
-        ? query(colRef, orderBy("createdAt", "desc"))
-        : query(colRef, where("status", "==", "published"), orderBy("createdAt", "desc"));
-
-      state.unsub = onSnapshot(q, (snap) => {
-        state.tracks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        statusLine.textContent = "";
-        render();
-      }, (err) => {
-        statusLine.textContent = `firestore: ${err.message}`;
-      });
-    }
-
-    function render() {
-      const term = state.search.trim().toLowerCase();
-      const items = state.tracks.filter((t) => {
-        if (state.mood !== "all" && t.mood !== state.mood) return false;
-        if (state.isOwner && state.status !== "all" && (t.status || "published") !== state.status) return false;
-        if (term) {
-          const hay = `${t.to || ""} ${t.song || ""} ${t.message || ""}`.toLowerCase();
-          if (!hay.includes(term)) return false;
-        }
-        return true;
-      });
-
-      if (!items.length) {
-        grid.innerHTML = `<p class="mono">${i18n[state.lang].empty}</p>`;
-        return;
-      }
-
-      grid.innerHTML = items.map((t) => {
-        const status = t.status || "published";
-        const playing = state.playingId === t.id ? "is-playing" : "";
-        const modControls = state.isOwner ? `
-          <div class="meta-row" style="margin-top:4px;">
-            <button data-action="status" data-id="${t.id}" data-val="published" type="button">publish</button>
-            <button data-action="status" data-id="${t.id}" data-val="flagged" type="button">flag</button>
-            <button data-action="status" data-id="${t.id}" data-val="blocked" type="button">block</button>
-            <button class="btn-danger" data-action="delete" data-id="${t.id}" type="button">delete</button>
-          </div>
-        ` : `
-          <button data-action="flag" data-id="${t.id}" type="button">${i18n[state.lang].report}</button>
-        `;
-
-        return `
-          <article class="glass tape ${playing}" data-id="${t.id}">
-            <div class="tape-head">
-              <h3 class="tape-title">${escapeHtml(t.to || "someone")}</h3>
-              <span class="status-tag ${status}">${status}</span>
-            </div>
-            <div class="reels">
-              <span class="reel"></span>
-              <span class="mono" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.song || "")}</span>
-              <button data-action="play" data-id="${t.id}" type="button">${state.playingId === t.id ? "stop" : "play"}</button>
-            </div>
-            <p class="msg">${escapeHtml(t.message || "")}</p>
-            <div class="meta-row">
-              <span class="mono">#${escapeHtml(t.mood || "night")}</span>
-              ${modControls}
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      state.user = user;
-      state.isOwner = Boolean(user && user.uid === OWNER_UID);
-      modBar.classList.toggle("is-visible", state.isOwner);
-      ownerInfo.textContent = state.isOwner ? `${user.email} · ${user.uid}` : "";
-      subscribeTracks();
-    });
-
-    // Events
-    document.getElementById("langBtn").addEventListener("click", () => {
-      state.lang = state.lang === "en" ? "it" : "en";
-      applyLang();
-      render();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.search = e.target.value;
-      render();
-    });
-
-    document.getElementById("moodPills").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-mood]");
-      if (!btn) return;
-      state.mood = btn.dataset.mood;
-      document.querySelectorAll("#moodPills .pill").forEach((b) => b.classList.toggle("is-active", b === btn));
-      render();
-    });
-
-    document.getElementById("statusPills").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-status]");
-      if (!btn) return;
-      state.status = btn.dataset.status;
-      document.querySelectorAll("#statusPills .pill").forEach((b) => b.classList.toggle("is-active", b === btn));
-      render();
-    });
-
-    grid.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-      const { action, id, val } = btn.dataset;
-
-      if (action === "play") {
-        state.playingId = state.playingId === id ? null : id;
-        render();
-      } else if (action === "flag") {
-        await addDoc(collection(db, "reports"), { trackId: id, createdAt: serverTimestamp() });
-        statusLine.textContent = "reported.";
-      } else if (action === "status" && state.isOwner) {
-        await updateDoc(doc(db, "tracks", id), { status: val });
-      } else if (action === "delete" && state.isOwner) {
-        await deleteDoc(doc(db, "tracks", id));
-      }
-    });
-
-    const composeModal = document.getElementById("composeModal");
-    document.getElementById("openComposeBtn").addEventListener("click", () => composeModal.classList.add("is-open"));
-    document.getElementById("closeComposeBtn").addEventListener("click", () => composeModal.classList.remove("is-open"));
-
-    document.getElementById("composeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fb = document.getElementById("composeFeedback");
-      fb.textContent = "sending...";
-      try {
-        await addDoc(collection(db, "tracks"), {
-          to: document.getElementById("toInput").value.trim(),
-          song: document.getElementById("songInput").value.trim(),
-          mood: document.getElementById("moodSelect").value,
-          message: document.getElementById("msgInput").value.trim(),
-          status: "published",
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        fb.textContent = "";
-        composeModal.classList.remove("is-open");
-      } catch (err) {
-        fb.textContent = err.message;
-      }
-    });
-
-    const authModal = document.getElementById("authModal");
-    document.getElementById("ownerBtn").addEventListener("click", () => {
-      if (state.isOwner) modBar.scrollIntoView({ behavior: "smooth" });
-      else authModal.classList.add("is-open");
-    });
-    document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("is-open"));
-
-    document.getElementById("authForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fb = document.getElementById("authFeedback");
-      fb.textContent = "signing in...";
-      try {
-        await signInWithEmailAndPassword(
-          auth,
-          document.getElementById("emailInput").value.trim(),
-          document.getElementById("passInput").value
-        );
-        fb.textContent = "";
-        authModal.classList.remove("is-open");
-      } catch (err) {
-        fb.textContent = err.message;
-      }
-    });
-
-    document.getElementById("signOutBtn").addEventListener("click", () => signOut(auth));
-
-    applyLang();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
