@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>missed tracks</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #14161c;
+      --panel-2: #1b1e26;
+      --text: #eceaf2;
+      --muted: #9a97a8;
+      --line: rgba(255, 255, 255, 0.09);
+      --accent: #c9b8ff;
+      --ok: #78d6a7;
+      --warn: #f0c26b;
+      --bad: #ef7b87;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(201, 184, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(120, 214, 167, 0.05), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: var(--panel-2);
+    }
+
+    button.primary {
+      background: rgba(201, 184, 255, 0.16);
+      border-color: rgba(201, 184, 255, 0.45);
+    }
+
+    button.danger {
+      border-color: rgba(239, 123, 135, 0.45);
+      color: #ffb8c0;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    .badge.owner { color: var(--accent); border-color: rgba(201, 184, 255, 0.4); }
+    .badge.flagged { color: var(--warn); border-color: rgba(240, 194, 107, 0.45); }
+    .badge.blocked { color: var(--bad); border-color: rgba(239, 123, 135, 0.45); }
+    .badge.published { color: var(--ok); border-color: rgba(120, 214, 167, 0.35); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, minmax(120px, 1fr)) auto;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .tape {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--tape-color, var(--accent));
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .tape:hover { border-color: rgba(255, 255, 255, 0.22); }
+
+    .tape-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tape-to { font-weight: 600; font-size: 1.02rem; }
+    .tape-song { color: var(--accent); font-size: 0.88rem; }
+    .tape-msg {
+      color: var(--text);
+      opacity: 0.92;
+      font-size: 0.92rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 9, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    .reel-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .reel {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px dashed var(--accent);
+      animation: spin 3.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .reel.playing { animation-play-state: running; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>missed tracks</h1>
+        <p id="subtitle">Late-night cassette archive &amp; anonymous dedications.</p>
+      </div>
+      <div class="header-actions">
+        <span id="ownerStatusBadge" class="badge owner" hidden>owner</span>
+        <button id="langToggleBtn" type="button">IT</button>
+        <button id="ownerAuthBtn" type="button">owner</button>
+        <button id="openComposeBtn" type="button" class="primary">+ tape</button>
+      </div>
+    </header>
+
+    <section class="controls">
+      <input id="searchInput" type="search" placeholder="Search recipient, song, text..." />
+      <select id="moodFilter" aria-label="Mood filter">
+        <option value="all">mood: all</option>
+        <option value="nostalgia">nostalgia</option>
+        <option value="unsent">unsent</option>
+        <option value="late-night">late-night</option>
+        <option value="rain">rain</option>
+      </select>
+      <select id="langFilter" aria-label="Language filter">
+        <option value="all">lang: all</option>
+        <option value="en">en</option>
+        <option value="it">it</option>
+      </select>
+      <select id="statusFilter" aria-label="Status filter" hidden>
+        <option value="all">status: all</option>
+        <option value="published">published</option>
+        <option value="flagged">flagged</option>
+        <option value="blocked">blocked</option>
+      </select>
+      <button id="resetFiltersBtn" type="button">reset</button>
+    </section>
+
+    <main id="tracksGrid" class="grid"></main>
+  </div>
+
+  <!-- Compose Modal -->
+  <div id="composeBackdrop" class="backdrop" aria-hidden="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:1.1rem;" id="composeTitle">Leave a tape</h2>
+        <button id="closeComposeBtn" type="button">✕</button>
+      </div>
+      <form id="composeForm" class="form-grid">
+        <input name="toName" placeholder="To (name or initial)" required />
+        <input name="song" placeholder="Song / artist" required />
+        <input name="timestamp" placeholder="Timestamp (e.g. 02:14)" />
+        <input name="link" type="url" placeholder="https://open.spotify.com/... or YouTube" />
+        <select name="mood">
+          <option value="nostalgia">nostalgia</option>
+          <option value="unsent">unsent</option>
+          <option value="late-night">late-night</option>
+          <option value="rain">rain</option>
+        </select>
+        <select name="lang">
+          <option value="en">en</option>
+          <option value="it">it</option>
+        </select>
+        <input class="full" name="color" type="color" value="#c9b8ff" />
+        <textarea class="full" name="message" maxlength="500" placeholder="Write what never made it across (max 500 chars)..." required></textarea>
+        <div class="full row-actions">
+          <button type="submit" class="primary" id="submitTapeBtn">Send</button>
+          <span id="composeError" class="muted"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail & Moderation Modal -->
+  <div id="detailBackdrop" class="backdrop" aria-hidden="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 id="detailTo" style="margin:0;font-size:1.15rem;"></h2>
+          <span id="detailStatusBadge" class="badge" hidden></span>
+        </div>
+        <button id="closeDetailBtn" type="button">✕</button>
+      </div>
+      <div id="detailSong" class="tape-song"></div>
+      <div class="reel-bar">
+        <div id="detailReel" class="reel"></div>
+        <button id="sideToggleBtn" type="button">Side A</button>
+        <span id="detailMeta" class="muted"></span>
+      </div>
+      <p id="detailMessage" style="margin:0;white-space:pre-wrap;"></p>
+      <div id="detailLinkWrap"></div>
+
+      <div class="row-actions">
+        <button id="heartBtn" type="button">♡ <span id="heartCount">0</span></button>
+        <button id="copyLinkBtn" type="button">copy link</button>
+        <button id="reportBtn" type="button">report</button>
+      </div>
+
+      <div id="ownerModerationBar" class="row-actions" hidden>
+        <button id="approveBtn" type="button">approve</button>
+        <button id="flagBtn" type="button">flag</button>
+        <button id="blockBtn" type="button">block</button>
+        <button id="deleteBtn" type="button" class="danger">delete</button>
+      </div>
+      <span id="detailFeedback" class="muted"></span>
+    </div>
+  </div>
+
+  <!-- Owner Auth Modal -->
+  <div id="authBackdrop" class="backdrop" aria-hidden="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:1.1rem;">Owner sign-in</h2>
+        <button id="closeAuthBtn" type="button">✕</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <input class="full" id="authEmail" type="email" placeholder="Owner email" required />
+        <input class="full" id="authPassword" type="password" placeholder="Password" required />
+        <div class="full row-actions">
+          <button type="submit" class="primary">Sign in</button>
+          <span id="authError" class="muted"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, query, where,
+      onSnapshot, addDoc, doc, updateDoc, deleteDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    // Sostituisci con la tua firebaseConfig reale del progetto missed-tracks
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "missed-tracks.firebaseapp.com",
+      projectId: "missed-tracks",
+      storageBucket: "missed-tracks.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const OWNER_UID = "g51AEVOtCrgIMdPnX4teL3oeHCS2"; //[cite: 5]
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const i18n = {
+      en: {
+        subtitle: "Late-night cassette archive & anonymous dedications.",
+        search: "Search recipient, song, text...",
+        composeTitle: "Leave a tape",
+        send: "Send",
+        empty: "No tapes match this filter.",
+        invalidUrl: "Link must start with http:// or https://",
+        reported: "Report sent.",
+        copied: "Link copied."
+      },
+      it: {
+        subtitle: "Archivio notturno di cassette e dediche anonime.",
+        search: "Cerca destinatario, traccia, testo...",
+        composeTitle: "Lascia una cassetta",
+        send: "Invia",
+        empty: "Nessuna cassetta corrisponde ai filtri.",
+        invalidUrl: "Il link deve iniziare con http:// o https://",
+        reported: "Segnalazione inviata.",
+        copied: "Link copiato."
+      }
+    };
+
+    let uiLang = localStorage.getItem("mt_lang") === "it" ? "it" : "en";
+    let currentUser = null;
+    let unsubscribeTracks = null;
+    let allTracks = [];
+    let activeTrackId = null;
+    let sideB = false;
+
+    const tracksGrid = document.getElementById("tracksGrid");
+    const searchInput = document.getElementById("searchInput");
+    const moodFilter = document.getElementById("moodFilter");
+    const langFilter = document.getElementById("langFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const ownerAuthBtn = document.getElementById("ownerAuthBtn");
+    const ownerStatusBadge = document.getElementById("ownerStatusBadge");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+
+    function isOwner() {
+      return Boolean(currentUser && currentUser.uid === OWNER_UID);
+    }
+
+    function isSafeHttpUrl(url) {
+      if (!url) return true;
+      try {
+        const u = new URL(url);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function applyUiLang() {
+      document.documentElement.lang = uiLang;
+      const t = i18n[uiLang];
+      document.getElementById("subtitle").textContent = t.subtitle;
+      searchInput.placeholder = t.search;
+      document.getElementById("composeTitle").textContent = t.composeTitle;
+      document.getElementById("submitTapeBtn").textContent = t.send;
+      langToggleBtn.textContent = uiLang === "en" ? "IT" : "EN";
+      renderTracks();
+    }
+
+    function getHearts() {
+      try { return JSON.parse(localStorage.getItem("mt_hearts") || "{}"); }
+      catch { return {}; }
+    }
+
+    function setHeart(id) {
+      const h = getHearts();
+      h[id] = (h[id] || 0) + 1;
+      localStorage.setItem("mt_hearts", JSON.stringify(h));
+      return h[id];
+    }
+
+    function renderTracks() {
+      const qText = searchInput.value.trim().toLowerCase();
+      const qMood = moodFilter.value;
+      const qLang = langFilter.value;
+      const qStatus = isOwner() ? statusFilter.value : "published";
+
+      const filtered = allTracks.filter((item) => {
+        const st = item.status || "published";
+        if (!isOwner() && st !== "published") return false;
+        if (isOwner() && qStatus !== "all" && st !== qStatus) return false;
+        if (qMood !== "all" && item.mood !== qMood) return false;
+        if (qLang !== "all" && item.lang !== qLang) return false;
+        if (qText) {
+          const hay = `${item.toName || ""} ${item.song || ""} ${item.message || ""}`.toLowerCase();
+          if (!hay.includes(qText)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tracksGrid.innerHTML = `<p class="muted">${i18n[uiLang].empty}</p>`;
+        return;
+      }
+
+      tracksGrid.innerHTML = "";
+      for (const item of filtered) {
+        const st = item.status || "published";
+        const card = document.createElement("article");
+        card.className = "tape";
+        card.style.setProperty("--tape-color", item.color || "#c9b8ff");
+
+        const ownerBadge = isOwner()
+          ? `<span class="badge ${st}">${st}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="tape-top">
+            <span>${item.mood || "nostalgia"} · ${item.lang || "en"}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${ownerBadge}
+              <span>${item.timestamp || ""}</span>
+            </div>
+          </div>
+          <div class="tape-to">to: ${escapeHtml(item.toName || "")}</div>
+          <div class="tape-song">${escapeHtml(item.song || "")}</div>
+          <div class="tape-msg">${escapeHtml(item.message || "")}</div>
+        `;
+        card.addEventListener("click", () => openDetail(item.id));
+        tracksGrid.appendChild(card);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function subscribeTracks() {
+      if (unsubscribeTracks) unsubscribeTracks();
+      const tracksRef = collection(db, "tracks");
+      const q = isOwner()
+        ? query(tracksRef)
+        : query(tracksRef, where("status", "==", "published"));
+
+      unsubscribeTracks = onSnapshot(q, (snap) => {
+        allTracks = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderTracks();
+        if (activeTrackId) openDetail(activeTrackId, true);
+      });
+    }
+
+    function openDetail(id, silent = false) {
+      const item = allTracks.find((t) => t.id === id);
+      if (!item) {
+        if (!silent) closeModal("detailBackdrop");
+        return;
+      }
+      activeTrackId = id;
+      sideB = false;
+
+      document.getElementById("detailTo").textContent = `to: ${item.toName || ""}`;
+      document.getElementById("detailSong").textContent = item.song || "";
+      document.getElementById("detailMeta").textContent =
+        `${item.mood || ""} · ${item.timestamp || ""} · ${item.lang || "en"}`;
+      document.getElementById("detailMessage").textContent = item.message || "";
+
+      const linkWrap = document.getElementById("detailLinkWrap");
+      linkWrap.innerHTML = item.link && isSafeHttpUrl(item.link)
+        ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${escapeHtml(item.link)}</a>`
+        : "";
+
+      const hearts = getHearts()[id] || 0;
+      document.getElementById("heartCount").textContent = String(hearts);
+      document.getElementById("sideToggleBtn").textContent = "Side A";
+      document.getElementById("detailReel").classList.remove("playing");
+      document.getElementById("detailFeedback").textContent = "";
+
+      const owner = isOwner();
+      const st = item.status || "published";
+      const badge = document.getElementById("detailStatusBadge");
+      badge.hidden = !owner;
+      badge.className = `badge ${st}`;
+      badge.textContent = st;
+      document.getElementById("ownerModerationBar").hidden = !owner;
+
+      openModal("detailBackdrop");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("open");
+      el.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("open");
+      el.setAttribute("aria-hidden", "true");
+      if (id === "detailBackdrop") activeTrackId = null;
+    }
+
+    // Events
+    langToggleBtn.addEventListener("click", () => {
+      uiLang = uiLang === "en" ? "it" : "en";
+      localStorage.setItem("mt_lang", uiLang);
+      applyUiLang();
+    });
+
+    [searchInput, moodFilter, langFilter, statusFilter].forEach((el) =>
+      el.addEventListener("input", renderTracks)
+    );
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      moodFilter.value = "all";
+      langFilter.value = "all";
+      statusFilter.value = "all";
+      renderTracks();
+    });
+
+    document.getElementById("openComposeBtn").addEventListener("click", () => openModal("composeBackdrop"));
+    document.getElementById("closeComposeBtn").addEventListener("click", () => closeModal("composeBackdrop"));
+    document.getElementById("closeDetailBtn").addEventListener("click", () => closeModal("detailBackdrop"));
+    document.getElementById("closeAuthBtn").addEventListener("click", () => closeModal("authBackdrop"));
+
+    document.getElementById("composeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const link = String(fd.get("link") || "").trim();
+      const errEl = document.getElementById("composeError");
+      if (!isSafeHttpUrl(link)) {
+        errEl.textContent = i18n[uiLang].invalidUrl;
+        return;
+      }
+      errEl.textContent = "";
+      await addDoc(collection(db, "tracks"), {
+        toName: String(fd.get("toName") || "").trim(),
+        song: String(fd.get("song") || "").trim(),
+        timestamp: String(fd.get("timestamp") || "").trim(),
+        link,
+        mood: String(fd.get("mood") || "nostalgia"),
+        lang: String(fd.get("lang") || "en"),
+        color: String(fd.get("color") || "#c9b8ff"),
+        message: String(fd.get("message") || "").trim(),
+        status: "published",
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeModal("composeBackdrop");
+    });
+
+    document.getElementById("sideToggleBtn").addEventListener("click", () => {
+      sideB = !sideB;
+      document.getElementById("sideToggleBtn").textContent = sideB ? "Side B" : "Side A";
+      document.getElementById("detailReel").classList.toggle("playing", sideB);
+    });
+
+    document.getElementById("heartBtn").addEventListener("click", () => {
+      if (!activeTrackId) return;
+      document.getElementById("heartCount").textContent = String(setHeart(activeTrackId));
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      if (!activeTrackId) return;
+      const url = `${location.origin}${location.pathname}?tape=${encodeURIComponent(activeTrackId)}`;
+      await navigator.clipboard.writeText(url);
+      document.getElementById("detailFeedback").textContent = i18n[uiLang].copied;
+    });
+
+    document.getElementById("reportBtn").addEventListener("click", async () => {
+      if (!activeTrackId) return;
+      const reason = prompt(uiLang === "it" ? "Motivo della segnalazione:" : "Reason for report:");
+      if (!reason || !reason.trim()) return;
+      await addDoc(collection(db, "reports"), {
+        trackId: activeTrackId,
+        reason: reason.trim(),
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("detailFeedback").textContent = i18n[uiLang].reported;
+    });
+
+    async function setTrackStatus(status) {
+      if (!activeTrackId || !isOwner()) return;
+      await updateDoc(doc(db, "tracks", activeTrackId), {
+        status,
+        moderatedAt: serverTimestamp()
+      });
+      document.getElementById("detailFeedback").textContent = `status -> ${status}`;
+    }
+
+    document.getElementById("approveBtn").addEventListener("click", () => setTrackStatus("published"));
+    document.getElementById("flagBtn").addEventListener("click", () => setTrackStatus("flagged"));
+    document.getElementById("blockBtn").addEventListener("click", () => setTrackStatus("blocked"));
+    document.getElementById("deleteBtn").addEventListener("click", async () => {
+      if (!activeTrackId || !isOwner()) return;
+      await deleteDoc(doc(db, "tracks", activeTrackId));
+      closeModal("detailBackdrop");
+    });
+
+    ownerAuthBtn.addEventListener("click", async () => {
+      if (isOwner()) {
+        await signOut(auth);
+      } else {
+        document.getElementById("authError").textContent = "";
+        openModal("authBackdrop");
+      }
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        closeModal("authBackdrop");
+      } catch (err) {
+        document.getElementById("authError").textContent = err.message || "Sign-in failed";
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const owner = isOwner();
+      ownerStatusBadge.hidden = !owner;
+      statusFilter.hidden = !owner;
+      ownerAuthBtn.textContent = owner ? "logout" : "owner";
+      subscribeTracks();
+    });
+
+    applyUiLang();
+  </script>
+</body>
+</html>
